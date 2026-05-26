@@ -422,6 +422,21 @@ def get_reports_list():
     db_data = get_db_data()
     return sorted(db_data.get("reports", []), key=lambda x: x['date'], reverse=True)
 
+def generate_next_report_id():
+    reports = get_reports_list()
+    max_num = 99  # Start from 100, so if there are no reports yet, 99 + 1 = 100
+    for r in reports:
+        r_id = r.get("id", "")
+        if r_id.startswith("REP-"):
+            try:
+                num = int(r_id.split("-")[1])
+                if num > max_num:
+                    max_num = num
+            except:
+                pass
+    return f"REP-{max_num + 1}"
+
+
 def add_report_record(report):
     if MONGO_ACTIVE:
         try:
@@ -1014,7 +1029,7 @@ def analyze_mri():
     add_recent_scan_record(new_recent_scan)
 
     new_report = {
-        "id": f"REP-{random.randint(100, 999)}",
+        "id": generate_next_report_id(),
         "patient": patient_name,
         "date": scan_date,
         "doctor": "Dr. Maari",

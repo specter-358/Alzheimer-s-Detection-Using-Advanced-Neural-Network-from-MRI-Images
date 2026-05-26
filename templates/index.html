@@ -225,16 +225,11 @@
             <!-- VIEW: DASHBOARD -->
             <section id="view-dashboard" class="app-view active">
                 <!-- Stats -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
                     <div
                         class="bg-surface-dark border border-surface-border p-6 relative overflow-hidden group hover:border-neutral-700 transition-colors">
                         <p class="text-xs font-mono text-neutral-500 uppercase tracking-widest mb-4">Total Scans</p>
                         <p id="stat-total-scans" class="text-4xl font-light text-white font-mono break-all">--</p>
-                    </div>
-                    <div
-                        class="bg-surface-dark border border-surface-border p-6 relative overflow-hidden group hover:border-neutral-700 transition-colors">
-                        <p class="text-xs font-mono text-neutral-500 uppercase tracking-widest mb-4">ML Precision</p>
-                        <p id="stat-precision" class="text-4xl font-light text-white font-mono break-all">--</p>
                     </div>
                     <div
                         class="bg-surface-dark border border-surface-border p-6 relative overflow-hidden group hover:border-neutral-700 transition-colors">
@@ -504,7 +499,6 @@
                                     <th>Patient Focus</th>
                                     <th>Timestamp</th>
                                     <th>Evaluating Physician</th>
-                                    <th>Model Confidence</th>
                                 </tr>
                             </thead>
                             <tbody id="reports-body">
@@ -583,7 +577,6 @@
                         <tr>
                             <th class="text-[10px] text-neutral-500 pb-2">Timestamp</th>
                             <th class="text-[10px] text-neutral-500 pb-2">Staging</th>
-                            <th class="text-[10px] text-neutral-500 pb-2">Confidence</th>
                             <th class="text-[10px] text-neutral-500 pb-2 w-1/2">Clinical Notes</th>
                         </tr>
                     </thead>
@@ -629,8 +622,6 @@
                     Analysis Results</h3>
                 <p class="mb-1 text-sm"><strong class="w-32 inline-block">Diagnosis:</strong> <span id="rep-stage"
                         class="uppercase font-bold font-mono">--</span></p>
-                <p class="mb-1 text-sm"><strong class="w-32 inline-block">Confidence:</strong> <span id="rep-confidence"
-                        class="font-mono">--</span></p>
             </div>
         </div>
 
@@ -663,7 +654,6 @@
                     <tr class="border-b border-gray-300">
                         <th class="py-2 text-[10px] text-gray-500 uppercase tracking-widest">Timestamp</th>
                         <th class="py-2 text-[10px] text-gray-500 uppercase tracking-widest">Staging</th>
-                        <th class="py-2 text-[10px] text-gray-500 uppercase tracking-widest">Confidence</th>
                         <th class="py-2 text-[10px] text-gray-500 uppercase tracking-widest">Clinical Notes</th>
                     </tr>
                 </thead>

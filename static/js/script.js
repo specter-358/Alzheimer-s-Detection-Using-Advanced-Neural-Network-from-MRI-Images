@@ -171,7 +171,10 @@ async function loadDashboardData() {
         if (data.status === 'success') {
             document.getElementById('stat-total-scans').textContent = data.total_scans;
             document.getElementById('stat-patients').textContent = data.patients;
-            document.getElementById('stat-precision').textContent = data.precision + '%';
+            const statPrecisionEl = document.getElementById('stat-precision');
+            if (statPrecisionEl) {
+                statPrecisionEl.textContent = data.precision + '%';
+            }
 
             const tbody = document.getElementById('recent-scans-body');
             if (tbody) {
@@ -484,13 +487,12 @@ async function generateReport(patientId) {
                 <tr style="border-bottom: 1px solid #222222;">
                     <td style="padding: 12px 8px; font-family: 'Space Mono', monospace; font-size: 11px;">${scan.date}</td>
                     <td style="padding: 12px 8px; text-transform: uppercase; font-size: 11px; ${stageColor}">${scan.stage}</td>
-                    <td style="padding: 12px 8px; font-family: 'Space Mono', monospace; font-size: 11px;">${(scan.confidence * 100).toFixed(1)}%</td>
                     <td style="padding: 12px 8px; font-size: 11px; color: #a3a3a3; line-height: 1.4; max-width: 300px; word-break: break-word;">${scan.notes}</td>
                 </tr>
             `;
         });
     } else {
-        historyRowsHtml = `<tr><td colspan="4" style="text-align: center; color: #737373; font-family: 'Space Mono', monospace; font-size: 11px; padding: 24px;">No historical scans found.</td></tr>`;
+        historyRowsHtml = `<tr><td colspan="3" style="text-align: center; color: #737373; font-family: 'Space Mono', monospace; font-size: 11px; padding: 24px;">No historical scans found.</td></tr>`;
     }
 
     // Staging Badge Color Styling
@@ -743,7 +745,6 @@ async function generateReport(patientId) {
             <div style="display: flex; flex-direction: column; gap: 8px;">
                 <h3 style="font-size: 10px; font-family: ui-monospace, monospace; text-transform: uppercase; letter-spacing: 0.15em; color: #525252; border-bottom: 1px solid #121212; padding-bottom: 6px;">Diagnostic Classification</h3>
                 <div class="info-row"><span class="info-label">Current Diagnosis</span><span class="info-val"><span class="badge">${pt.stage || pt.status}</span></span></div>
-                <div class="info-row"><span class="info-label">Model Precision</span><span class="info-val font-mono" style="color: #10b981; font-weight: bold;">${confScore}</span></div>
                 <div class="info-row"><span class="info-label">Latest Evaluation</span><span class="info-val font-mono">${pt.last_scan}</span></div>
                 <div class="info-row"><span class="info-label">Data Privacy</span><span class="info-val" style="font-size: 11px; color: #737373;">100% SECURED • HIPAA COMPLIANT</span></div>
             </div>
@@ -790,10 +791,9 @@ async function generateReport(patientId) {
                 <table>
                     <thead>
                         <tr>
-                            <th style="width: 15%">Timestamp</th>
-                            <th style="width: 25%">Clinical Staging</th>
-                            <th style="width: 15%">Confidence</th>
-                            <th style="width: 45%">Clinical Notes</th>
+                            <th style="width: 20%">Timestamp</th>
+                            <th style="width: 30%">Clinical Staging</th>
+                            <th style="width: 50%">Clinical Notes</th>
                         </tr>
                     </thead>
                     <tbody style="color: #e5e5e5;">
@@ -853,7 +853,6 @@ async function loadReportsData() {
                     <td>${rep.patient}</td>
                     <td class="font-mono text-xs">${rep.date}</td>
                     <td>${rep.doctor}</td>
-                    <td class="font-mono text-xs">${rep.confidence}</td>
                 `;
                 tbody.appendChild(tr);
             });
@@ -1116,13 +1115,12 @@ function openHistoryModal(patientId) {
                 <td class="font-mono text-xs uppercase ${stageColor} py-3 border-b border-surface-border">
                     ${scan.stage} ${trendHtml}
                 </td>
-                <td class="font-mono text-xs py-3 border-b border-surface-border">${(scan.confidence * 100).toFixed(1)}%</td>
                 <td class="text-xs text-neutral-400 py-3 border-b border-surface-border">${scan.notes}</td>
             `;
             historyBody.appendChild(tr);
         });
     } else {
-        historyBody.innerHTML = `<tr><td colspan="4" class="text-center text-neutral-500 font-mono text-xs py-4 border-b border-surface-border">No historical scans found.</td></tr>`;
+        historyBody.innerHTML = `<tr><td colspan="3" class="text-center text-neutral-500 font-mono text-xs py-4 border-b border-surface-border">No historical scans found.</td></tr>`;
     }
 
     historyModal.classList.remove('hidden');
