@@ -174,26 +174,29 @@ async function loadDashboardData() {
             document.getElementById('stat-precision').textContent = data.precision + '%';
 
             const tbody = document.getElementById('recent-scans-body');
-            tbody.innerHTML = '';
+            if (tbody) {
+                tbody.innerHTML = '';
 
-            data.recent_scans.forEach(scan => {
-                const tr = document.createElement('tr');
+                data.recent_scans.forEach(scan => {
+                    const tr = document.createElement('tr');
 
-                let textColor = 'text-neutral-400';
-                const lowerResult = scan.result.toLowerCase();
-                if (lowerResult.includes('non demented')) textColor = 'text-emerald-400';
-                else if (lowerResult === 'mild demented') textColor = 'text-yellow-400';
-                else if (lowerResult.includes('very mild')) textColor = 'text-red-500';
-                else if (lowerResult.includes('moderate')) textColor = 'text-orange-400';
+                    let textColor = 'text-neutral-400';
+                    const lowerResult = scan.result.toLowerCase();
+                    if (lowerResult.includes('non demented')) textColor = 'text-emerald-400';
+                    else if (lowerResult === 'mild demented') textColor = 'text-yellow-400';
+                    else if (lowerResult.includes('very mild')) textColor = 'text-red-500';
+                    else if (lowerResult.includes('moderate')) textColor = 'text-orange-400';
 
-                tr.innerHTML = `
-                    <td class="font-mono text-white">${scan.id}</td>
-                    <td>${scan.patient_name}</td>
-                    <td class="font-mono text-xs">${scan.date}</td>
-                    <td class="font-mono text-xs uppercase ${textColor}">${scan.result}</td>
-                `;
-                tbody.appendChild(tr);
-            });
+                    tr.innerHTML = `
+                        <td class="font-mono text-white">${scan.id}</td>
+                        <td>${scan.patient_name}</td>
+                        <td class="font-mono text-xs">${scan.date}</td>
+                        <td class="font-mono text-xs uppercase ${textColor}">${scan.result}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
 
             // Initialize Charts
             initDashboardCharts(data.charts);
@@ -931,8 +934,9 @@ analysisForm.addEventListener('submit', async (e) => {
             document.getElementById('res-heatmap-image').src = '/uploads/' + resData.heatmap;
 
         } else {
-            showToast('ERR: Analysis Failed');
+            showToast(data.message || 'ERR: Analysis Failed');
         }
+
     } catch (err) {
         document.getElementById('scanning-overlay').classList.remove('flex');
         document.getElementById('scanning-overlay').classList.add('hidden');

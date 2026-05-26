@@ -651,7 +651,71 @@ def generate_mock_heatmap(image_path, save_path):
         print("Mock Heatmap Generation Failed:", e)
         return False
 
+def is_brain_mri(image_path):
+    try:
+        from PIL import Image
+        import numpy as np
+
+        img = Image.open(image_path).convert('RGB')
+        arr = np.array(img, dtype=np.float32)
+        h, w, c = arr.shape
+
+        if h < 50 or w < 50:
+            return False, "Uploaded image resolution is too low."
+
+        # 1. Grayscale check (Colorfulness must be close to 0)
+        R = arr[:,:,0]
+        G = arr[:,:,1]
+        B = arr[:,:,2]
+        rg = np.absolute(R - G)
+        yb = np.absolute(0.5 * (R + G) - B)
+        std_rg = np.std(rg)
+        std_yb = np.std(yb)
+        mean_rg = np.mean(rg)
+        mean_yb = np.mean(yb)
+        colorfulness = np.sqrt(std_rg**2 + std_yb**2) + 0.3 * np.sqrt(mean_rg**2 + mean_yb**2)
+        
+        # Standard MRIs are grayscale, hence colorfulness is close to 0
+        if colorfulness > 8.0:
+            return False, "Invalid image: Only grayscale brain MRI scans are allowed. Colorful images are not accepted."
+
+        # Convert to grayscale array for structural checks
+        img_gray = img.convert('L').resize((200, 200))
+        arr_gray = np.array(img_gray, dtype=np.float32)
+        gh, gw = arr_gray.shape
+
+        # 2. Left-to-Right Symmetry Check (Axial/Coronal brain scans are highly symmetrical)
+        flipped = np.fliplr(arr_gray)
+        diff = np.abs(arr_gray - flipped)
+        symmetry_mae = np.mean(diff)
+        
+        if symmetry_mae > 28.0:
+            return False, "Invalid image: The upload is not a valid brain MRI scan (poor left-to-right anatomical symmetry)."
+
+        # 3. Complete Outer 5% Border Check (Background must be black/dark all around)
+        border_mask = np.ones((gh, gw), dtype=bool)
+        margin = 10  # 5% of 200 is 10
+        border_mask[margin:-margin, margin:-margin] = False
+        border_mean = np.mean(arr_gray[border_mask])
+        
+        if border_mean > 12.0:
+            return False, "Invalid image: The outer borders are not dark enough. Brain MRIs must be centered against a black background."
+
+        # 4. Center Brightness Check (Ensure brain tissue is in the center)
+        center_mean = np.mean(arr_gray[margin*2:-margin*2, margin*2:-margin*2])
+        if center_mean < 35.0:
+            return False, "Invalid image: The center is too dark. No brain structures detected."
+            
+        if center_mean > 220.0:
+            return False, "Invalid image: Overexposed or blank image detected."
+
+        return True, "Valid Brain MRI Scan"
+    except Exception as e:
+        return False, f"Failed to analyze image: {str(e)}"
+
+
 def predict_alzheimers(image_path, scan_date=None):
+
     # Retrieve base and file names for path mapping
     dir_name = os.path.dirname(image_path)
     base_name = os.path.basename(image_path)
@@ -893,7 +957,17 @@ def analyze_mri():
     filepath = os.path.join(app.config['UPLOAD_FOLDER'], unique_filename)
     file.save(filepath)
 
+    # Validate that the uploaded image is a valid Brain MRI scan
+    is_valid, err_msg = is_brain_mri(filepath)
+    if not is_valid:
+        try:
+            os.remove(filepath) # Remove the invalid file immediately to keep storage clean
+        except:
+            pass
+        return jsonify({"status": "error", "message": err_msg}), 400
+
     analysis_result = predict_alzheimers(filepath, scan_date)
+
 
     patient = get_patient_by_id(patient_id)
     if not patient:
@@ -910,11 +984,15 @@ def analyze_mri():
             "scans": []
         }
     else:
+        patient["name"] = patient_name
+        patient["age"] = patient_age
+        patient["gender"] = patient_gender
         patient["last_scan"] = scan_date
         patient["status"] = analysis_result["predicted_class"]
         patient["stage"] = analysis_result["predicted_class"]
         patient["confidence"] = analysis_result["confidence"]
         patient["notes"] = analysis_result["details"]
+
 
     patient.setdefault("scans", []).append({
         "date": scan_date,
