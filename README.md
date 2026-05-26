@@ -1,11 +1,3 @@
----
-title: Alzheimer Detection
-emoji: 🧠
-colorFrom: blue
-colorTo: indigo
-sdk: docker
-pinned: false
----
 
 © 2026 spector-358. All Rights Reserved.
 
