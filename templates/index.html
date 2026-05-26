@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Nexus Dx. | MRI Analysis</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#ffffff",
+                        "background-dark": "#000000",
+                        "surface-dark": "#0a0a0a",
+                        "surface-border": "#222222"
+                    },
+                    fontFamily: {
+                        display: ["Inter", "sans-serif"],
+                        mono: ["Space Mono", "monospace"]
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            background-color: #000;
+            color: #fff;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: -300px;
+            transition: right 0.3s ease-in-out;
+            z-index: 1000;
+            min-width: 250px;
+            padding: 1rem 1.5rem;
+            background-color: #111;
+            border: 1px solid #333;
+        }
+
+        .toast.show {
+            right: 20px;
+        }
+
+        /* Table styles */
+        th {
+            text-transform: uppercase;
+            font-size: 0.65rem;
+            letter-spacing: 0.1em;
+            color: #888;
+            font-weight: 600;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #222;
+        }
+
+        td {
+            padding: 1rem 0;
+            border-bottom: 1px solid #111;
+            font-size: 0.875rem;
+            color: #ddd;
+        }
+
+        /* Active Nav */
+        .nav-item.active {
+            background-color: #111;
+            color: #fff;
+            border-left: 2px solid #fff;
+        }
+    </style>
+</head>
+
+<body class="font-display antialiased min-h-screen selection:bg-white selection:text-black">
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden flex items-center gap-3 rounded">
+        <span class="material-symbols-outlined text-lg">terminal</span>
+        <span id="toast-message" class="text-xs font-mono">System Message</span>
+    </div>
+
+    <!-- ================= LOGIN VIEW ================= -->
+    <main id="view-login" class="active w-full min-h-screen flex flex-col items-center justify-center p-4">
+        <div class="w-full max-w-sm">
+            <div class="mb-10 flex items-center gap-3">
+                <span class="material-symbols-outlined text-4xl">neurology</span>
+                <h1 class="text-3xl font-bold tracking-tight">Nexus Dx.</h1>
+            </div>
+
+            <form id="login-form" class="space-y-6">
+                <div class="space-y-2">
+                    <label for="username" class="text-xs font-mono tracking-widest text-neutral-400 uppercase">System
+                        ID</label>
+                    <input type="text" id="username" name="username"
+                        class="w-full bg-transparent border-0 border-b border-neutral-600 px-0 py-2 focus:ring-0 focus:border-white outline-none text-white font-mono placeholder-neutral-700 transition-colors"
+                        placeholder="doctor" required>
+                </div>
+                <div class="space-y-2">
+                    <label for="password"
+                        class="text-xs font-mono tracking-widest text-neutral-400 uppercase">Passkey</label>
+                    <div class="relative">
+                        <input type="password" id="password" name="password"
+                            class="w-full bg-transparent border-0 border-b border-neutral-600 px-0 py-2 pr-10 focus:ring-0 focus:border-white outline-none text-white font-mono transition-colors"
+                            placeholder="••••••••" required>
+                        <button type="button" id="toggle-password" class="absolute right-0 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white focus:outline-none transition-colors">
+                            <span class="material-symbols-outlined text-lg" id="toggle-password-icon">visibility</span>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit"
+                    class="w-full py-3 mt-6 bg-white text-black font-semibold uppercase tracking-widest text-xs hover:bg-neutral-200 transition-colors">
+                    Log In
+                </button>
+            </form>
+
+            <div class="mt-8 text-center">
+                <p class="text-[10px] text-neutral-600 font-mono tracking-widest uppercase mb-1">Testing Credentials</p>
+                <p class="text-[10px] text-neutral-500 font-mono">ID: <span class="text-white">doctor</span>
+                    &nbsp;|&nbsp; PASS: <span class="text-white">password123</span></p>
+            </div>
+        </div>
+    </main>
+
+    <!-- ================= DASHBOARD LAYOUT ================= -->
+    <div id="dashboard-layout" class="hidden min-h-screen">
+
+        <!-- Sidebar -->
+        <aside class="w-64 bg-surface-dark border-r border-surface-border flex flex-col fixed h-full z-20 -translate-x-full md:translate-x-0 transition-transform duration-300">
+            <div class="p-6">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-2xl">neurology</span>
+                    <h1 class="text-xl font-bold tracking-tight">Nexus Dx.</h1>
+                </div>
+            </div>
+
+            <nav class="flex-1 px-3 space-y-2 mt-4">
+                <p class="px-3 text-[10px] font-mono uppercase tracking-widest text-neutral-500 mb-2">Modules</p>
+                <a href="#"
+                    class="nav-item active flex items-center gap-3 px-3 py-2 text-neutral-400 hover:text-white transition-colors text-sm font-medium"
+                    data-target="view-dashboard">
+                    <span class="material-symbols-outlined text-lg">grid_view</span>
+                    Overview
+                </a>
+                <a href="#"
+                    class="nav-item flex items-center gap-3 px-3 py-2 text-neutral-400 hover:text-white transition-colors text-sm font-medium"
+                    data-target="view-analysis">
+                    <span class="material-symbols-outlined text-lg">medical_services</span>
+                    New Analysis
+                </a>
+                
+                <a href="#"
+                    class="nav-item flex items-center gap-3 px-3 py-2 text-neutral-400 hover:text-white transition-colors text-sm font-medium"
+                    data-target="view-patients">
+                    <span class="material-symbols-outlined text-lg">folder_shared</span>
+                    Patient DB
+                </a>
+                <a href="#"
+                    class="nav-item flex items-center gap-3 px-3 py-2 text-neutral-400 hover:text-white transition-colors text-sm font-medium"
+                    data-target="view-appointments">
+                    <span class="material-symbols-outlined text-lg">event</span>
+                    Appointments
+                    <span id="appt-badge" class="ml-auto bg-emerald-500 text-black text-[9px] font-bold px-1.5 py-0.5 rounded hidden">NEW</span>
+                </a>
+                <a href="#"
+                    class="nav-item flex items-center gap-3 px-3 py-2 text-neutral-400 hover:text-white transition-colors text-sm font-medium"
+                    data-target="view-reports">
+                    <span class="material-symbols-outlined text-lg">description</span>
+                    System Reports
+                </a>
+            </nav>
+
+            <div class="p-4 border-t border-surface-border">
+                <div class="flex items-center gap-3 mb-4 px-2">
+                    <div
+                        class="w-8 h-8 rounded bg-neutral-800 flex items-center justify-center text-xs font-bold text-white">
+                        M</div>
+                    <div>
+                        <p id="profile-name" class="text-xs font-bold text-white">Dr. Maari</p>
+                        <p class="text-[10px] text-emerald-400 font-mono uppercase tracking-widest leading-loose">
+                            MBBS,MD Neurologist</p>
+                    </div>
+                </div>
+                <button id="btn-logout"
+                    class="w-full py-2 bg-neutral-900 border border-neutral-700 text-neutral-400 text-xs uppercase tracking-widest hover:text-white hover:border-neutral-500 transition-colors">
+                    Log Out
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="ml-0 md:ml-64 flex-1 p-4 md:p-10 h-screen overflow-y-auto">
+
+            <!-- HEADER -->
+            <header class="flex justify-between items-center md:items-end mb-6 md:mb-12 border-b border-surface-border pb-4 gap-4">
+                <div class="flex items-center gap-3">
+                    <!-- Hamburger Menu Button -->
+                    <button id="btn-toggle-sidebar" class="md:hidden p-2 -ml-2 text-neutral-400 hover:text-white focus:outline-none">
+                        <span class="material-symbols-outlined text-2xl">menu</span>
+                    </button>
+                    <div>
+                        <h2 id="header-greeting" class="text-xl md:text-3xl font-light tracking-tight text-white mb-1 truncate max-w-[180px] sm:max-w-xs md:max-w-none">Welcome back,
+                            Dr. Maari</h2>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                            <p class="text-[8px] md:text-[10px] font-mono text-emerald-400 uppercase tracking-widest truncate max-w-[200px] sm:max-w-md md:max-w-none">System Nominal • AES-256 Secured • HIPAA Compliant Environment</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-right shrink-0">
+                    <p id="header-date" class="text-[10px] font-mono text-neutral-500 mb-1">Date</p>
+                    <p class="text-[10px] font-mono text-neutral-600 block"><span class="material-symbols-outlined text-[10px] align-middle">verified_user</span> 100% Data Anonymized</p>
+                </div>
+            </header>
+
+            <!-- VIEW: DASHBOARD -->
+            <section id="view-dashboard" class="app-view active">
+                <!-- Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                    <div
+                        class="bg-surface-dark border border-surface-border p-6 relative overflow-hidden group hover:border-neutral-700 transition-colors">
+                        <p class="text-xs font-mono text-neutral-500 uppercase tracking-widest mb-4">Total Scans</p>
+                        <p id="stat-total-scans" class="text-4xl font-light text-white font-mono break-all">--</p>
+                    </div>
+                    <div
+                        class="bg-surface-dark border border-surface-border p-6 relative overflow-hidden group hover:border-neutral-700 transition-colors">
+                        <p class="text-xs font-mono text-neutral-500 uppercase tracking-widest mb-4">ML Precision</p>
+                        <p id="stat-precision" class="text-4xl font-light text-white font-mono break-all">--</p>
+                    </div>
+                    <div
+                        class="bg-surface-dark border border-surface-border p-6 relative overflow-hidden group hover:border-neutral-700 transition-colors">
+                        <p class="text-xs font-mono text-neutral-500 uppercase tracking-widest mb-4">DB Records</p>
+                        <p id="stat-patients" class="text-4xl font-light text-white font-mono break-all">--</p>
+                    </div>
+                </div>
+                <!-- Visualization Dashboard -->
+                <h3 class="text-sm font-mono text-white uppercase tracking-widest mb-6 border-b border-surface-border pb-2">Visualization Dashboard</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+                    <!-- Stage Distribution -->
+                    <div class="bg-surface-dark border border-surface-border p-6 h-80 flex flex-col">
+                        <h4 class="text-xs font-mono text-neutral-500 uppercase tracking-widest mb-4 text-center">Alzheimer Stage Distribution</h4>
+                        <div class="flex-1 relative w-full min-h-0 min-h-0">
+                            <canvas id="chart-stages"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Monthly Trend -->
+                    <div class="bg-surface-dark border border-surface-border p-6 h-80 flex flex-col">
+                        <h4 class="text-xs font-mono text-neutral-500 uppercase tracking-widest mb-4 text-center">Monthly Scan Volume</h4>
+                        <div class="flex-1 relative w-full min-h-0">
+                            <canvas id="chart-monthly"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-surface-dark border border-surface-border p-8">
+                    <h3 class="text-sm font-mono text-white uppercase tracking-widest mb-6">Recent Diagnostics Log</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr>
+                                    <th>Scan ID</th>
+                                    <th>Patient Name</th>
+                                    <th>Timestamp</th>
+                                    <th>Classification</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-scans-body">
+                                <!-- Dynamic rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: NEW ANALYSIS -->
+            <section id="view-analysis" class="app-view hidden">
+                <div class="max-w-3xl">
+                    <div class="mb-8">
+                        <h3 class="text-lg font-light text-white">Initialize ML Diagnosis</h3>
+                        <p class="text-xs text-neutral-400 font-mono mt-2">Enter parameters to sequence Neural Net
+                            evaluation.</p>
+                    </div>
+
+                    <form id="analysis-form"
+                        class="space-y-8 bg-surface-dark border border-surface-border p-8 relative">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8">
+                            <div>
+                                <label
+                                    class="text-[10px] uppercase tracking-widest font-mono text-neutral-500 block mb-2">Patient
+                                    ID *</label>
+                                <input id="patient_id" name="patient_id" type="text" required
+                                    class="w-full bg-transparent border-0 border-b border-neutral-700 pb-2 px-0 text-white font-mono focus:ring-0 focus:border-white text-sm">
+                            </div>
+                            <div>
+                                <label
+                                    class="text-[10px] uppercase tracking-widest font-mono text-neutral-500 block mb-2">Patient
+                                    Name *</label>
+                                <input id="patient_name" name="patient_name" type="text" required
+                                    class="w-full bg-transparent border-0 border-b border-neutral-700 pb-2 px-0 text-white font-mono focus:ring-0 focus:border-white text-sm">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8">
+                            <div>
+                                <label class="text-[10px] uppercase tracking-widest font-mono text-neutral-500 block mb-2">Age *</label>
+                                <input id="patient_age" name="patient_age" type="number" required class="w-full bg-transparent border-0 border-b border-neutral-700 pb-2 px-0 text-white font-mono focus:ring-0 focus:border-white text-sm">
+                            </div>
+                            <div>
+                                <label class="text-[10px] uppercase tracking-widest font-mono text-neutral-500 block mb-2">Gender *</label>
+                                <select id="patient_gender" name="patient_gender" required class="w-full bg-transparent border-0 border-b border-neutral-700 pb-2 px-0 text-white font-mono focus:ring-0 focus:border-white text-sm appearance-none">
+                                    <option class="text-black" value="" disabled selected>Please Select</option>
+                                    <option class="text-black" value="Male">Male</option>
+                                    <option class="text-black" value="Female">Female</option>
+                                    <option class="text-black" value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="text-[10px] uppercase tracking-widest font-mono text-neutral-500 block mb-2">Date of Scan (Leave blank for today)</label>
+                            <input id="scan_date" name="scan_date" type="date" class="w-full bg-transparent border-0 border-b border-neutral-700 pb-2 px-0 text-white font-mono focus:ring-0 focus:border-white text-sm [color-scheme:dark]">
+                        </div>
+
+                        <div>
+                            <label
+                                class="text-[10px] uppercase tracking-widest font-mono text-neutral-500 block mb-4">MRI
+                                DICOM Payload</label>
+                            <div
+                                class="relative w-full border border-dashed border-neutral-700 hover:border-white transition-colors h-32 flex flex-col items-center justify-center group cursor-pointer">
+                                <input type="file" id="mri_image" name="mri_image" accept="image/*, .nii, .dcm" required
+                                    class="absolute inset-0 w-full h-full opacity-0 z-10 cursor-pointer">
+                                <span
+                                    class="material-symbols-outlined text-neutral-500 group-hover:text-white transition-colors mb-2">upload</span>
+                                <span class="text-xs text-neutral-400 font-mono" id="file-name-display">SELECT
+                                    DATA</span>
+                            </div>
+                        </div>
+
+                        <button type="submit"
+                            class="w-full py-4 bg-white text-black text-xs font-bold tracking-widest uppercase hover:bg-neutral-200 transition-colors">
+                            Execute Scan
+                        </button>
+
+                        <!-- Scanning Overlay -->
+                        <div id="scanning-overlay"
+                            class="absolute inset-0 bg-black/90 z-20 hidden flex-col items-center justify-center p-8 text-center border-t border-white">
+                            <span class="material-symbols-outlined text-4xl text-white mb-4 animate-spin">cyclone</span>
+                            <p class="text-sm tracking-widest uppercase text-white font-mono">Synthesizing Layers</p>
+                            <p class="text-xs text-neutral-500 font-mono mt-2">Evaluating Neural Pathology Checkpoints.
+                            </p>
+                        </div>
+                    </form>
+
+                    <!-- Result Area -->
+                    <div id="result-content" class="mt-8 bg-surface-dark border border-white p-8 hidden flex-col">
+                        <div class="flex justify-between items-start mb-6">
+                            <h4 class="text-sm font-bold text-white uppercase tracking-widest">Diagnostic Output</h4>
+                            <button onclick="resetAnalysis()"
+                                class="text-xs text-neutral-400 hover:text-white transition-colors font-mono underline font-bold">CLEAR</button>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-8">
+                            <div>
+                                <p class="text-[10px] uppercase tracking-widest font-mono text-neutral-500 mb-2">
+                                    Classification</p>
+                                <h2 id="res-classification" class="text-3xl font-light text-white mb-2 uppercase">--
+                                </h2>
+                                <p class="text-xs font-mono text-neutral-400 mt-4 leading-relaxed tracking-tight border-l-2 border-neutral-800 pl-4"
+                                    id="res-details">--</p>
+                            </div>
+                            <div class="hidden">
+                                <p class="text-[10px] uppercase tracking-widest font-mono text-neutral-500 mb-2">
+                                    Confidence Matrix</p>
+                                <p id="res-confidence-text" class="text-4xl font-mono tracking-tight text-white mb-2">0%
+                                </p>
+                                <div class="w-full h-1 bg-neutral-800">
+                                    <div id="res-confidence-bar" class="h-full bg-white transition-all duration-1000"
+                                        style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Grad-CAM & Input MRI Side-by-Side Panel -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-4 pt-6 border-t border-neutral-800">
+                                <div class="space-y-3">
+                                    <p class="text-[10px] uppercase tracking-widest font-mono text-neutral-500">MRI Input Scan</p>
+                                    <div class="h-64 w-full bg-black/50 border border-neutral-800 rounded-sm overflow-hidden flex items-center justify-center relative group">
+                                        <img id="res-mri-image" src="" alt="Input Scan" class="max-h-full max-w-full object-contain">
+                                        <div class="absolute top-2 left-2 text-[8px] font-mono bg-neutral-900/90 px-2 py-0.5 text-neutral-400 border border-neutral-800 uppercase tracking-widest">INPUT_SEQUENCE</div>
+                                    </div>
+                                </div>
+                                <div class="space-y-3">
+                                    <p class="text-[10px] uppercase tracking-widest font-mono text-neutral-500">Pathology Heatmap (Grad-CAM)</p>
+                                    <div class="h-64 w-full bg-black/50 border border-neutral-800 rounded-sm overflow-hidden flex items-center justify-center relative group">
+                                        <img id="res-heatmap-image" src="" alt="Activation Heatmap" class="max-h-full max-w-full object-contain">
+                                        <div class="absolute top-2 left-2 text-[8px] font-mono bg-neutral-900/90 px-2 py-0.5 text-emerald-400 border border-neutral-800 uppercase tracking-widest">ACTIVATION_MAP</div>
+                                        <div class="absolute bottom-2 right-2 text-[8px] font-mono bg-red-950/80 px-2 py-0.5 text-red-400 border border-red-900/50 uppercase tracking-widest animate-pulse">AFFECTED REGIONS</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: PATIENTS -->
+            <section id="view-patients" class="app-view hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4 border-b border-surface-border pb-4">
+                    <div>
+                        <h3 class="text-sm font-mono text-white uppercase tracking-widest">Patient Registry</h3>
+                        <p class="text-xs text-neutral-500 font-mono mt-1">Review diagnostic logs and scan history.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label for="patient-sort" class="text-[10px] font-mono text-neutral-500 uppercase tracking-widest">Sort By:</label>
+                        <select id="patient-sort" onchange="sortAndRenderPatients()" class="bg-neutral-900 border border-neutral-800 text-white text-xs font-mono px-3 py-1.5 focus:ring-0 focus:border-white rounded-sm cursor-pointer">
+                            <option value="newest">Newest Scan First</option>
+                            <option value="oldest">Oldest Scan First</option>
+                            <option value="name">Name (A-Z)</option>
+                            <option value="age">Age (High-Low)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="bg-surface-dark border border-surface-border p-8">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr>
+                                    <th>Registry ID</th>
+                                    <th>Name</th>
+                                    <th>Age</th>
+                                    <th>Gender</th>
+                                    <th>Last Scan</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patients-body">
+                                <!-- Patients loaded via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            
+            <!-- VIEW: APPOINTMENTS -->
+            <section id="view-appointments" class="app-view hidden">
+                <div class="flex items-center justify-between mb-8 border-b border-surface-border pb-4">
+                    <div>
+                        <h3 class="text-2xl font-light text-white">Patient Appointments</h3>
+                        <p class="text-xs text-neutral-500 font-mono mt-1">Review and manage incoming consultation requests.</p>
+                    </div>
+                </div>
+
+                <div class="bg-surface-dark border border-surface-border p-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-sm font-mono text-white uppercase tracking-widest">Scheduled Requests</h3>
+                        <a href="/appointment" target="_blank" class="text-emerald-400 text-[10px] font-mono tracking-widest uppercase hover:underline inline-flex items-center gap-1">
+                            <span class="material-symbols-outlined text-xs">open_in_new</span> Patient Portal Link
+                        </a>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="text-[10px] font-mono text-neutral-500 uppercase tracking-widest border-b border-neutral-800">
+                                    <th class="pb-3 px-4 font-normal">ID</th>
+                                    <th class="pb-3 px-4 font-normal">Patient Name</th>
+                                    <th class="pb-3 px-4 font-normal">Contact</th>
+                                    <th class="pb-3 px-4 font-normal">Scheduled Date/Time</th>
+                                    <th class="pb-3 px-4 font-normal">Reason</th>
+                                    <th class="pb-3 px-4 font-normal text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="appointments-body" class="text-sm border-t border-neutral-800">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-surface-dark border border-surface-border p-8 mt-6">
+                    <h3 class="text-sm font-mono text-white uppercase tracking-widest mb-6">Processed History</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="text-[10px] font-mono text-neutral-500 uppercase tracking-widest border-b border-neutral-800">
+                                    <th class="pb-3 px-4 font-normal">ID</th>
+                                    <th class="pb-3 px-4 font-normal">Patient Name</th>
+                                    <th class="pb-3 px-4 font-normal">Contact</th>
+                                    <th class="pb-3 px-4 font-normal">Requested Date/Time</th>
+                                    <th class="pb-3 px-4 font-normal text-right">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="appointments-history-body" class="text-sm border-t border-neutral-800">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: REPORTS -->
+            <section id="view-reports" class="app-view hidden">
+                <h3 class="text-sm font-mono text-white uppercase tracking-widest mb-6">System Reports</h3>
+                <div class="bg-surface-dark border border-surface-border p-8">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr>
+                                    <th>Report Ref.</th>
+                                    <th>Patient Focus</th>
+                                    <th>Timestamp</th>
+                                    <th>Evaluating Physician</th>
+                                    <th>Model Confidence</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reports-body">
+                                <!-- Reports loaded via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    
+    
+        </div>
+    </div>
+
+    <!-- Edit Patient Modal -->
+    <div id="edit-patient-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+        <div class="bg-surface-dark border border-surface-border p-8 w-full max-w-md relative">
+            <h3 class="text-lg font-light text-white mb-2">Edit Patient Info</h3>
+            <p class="text-xs text-neutral-400 font-mono mb-6">Modify basic demographic records for <span id="edit-patient-id-display" class="text-white"></span></p>
+            
+            <form id="edit-patient-form" class="space-y-6">
+                <input type="hidden" id="edit_patient_id">
+                <div>
+                    <label class="text-[10px] uppercase tracking-widest font-mono text-neutral-500 block mb-2">Full Name</label>
+                    <input id="edit_patient_name" type="text" required
+                        class="w-full bg-transparent border-0 border-b border-neutral-700 pb-2 px-0 text-white font-mono focus:ring-0 focus:border-white text-sm">
+                </div>
+                <div>
+                    <label class="text-[10px] uppercase tracking-widest font-mono text-neutral-500 block mb-2">Age</label>
+                    <input id="edit_patient_age" type="number" required
+                        class="w-full bg-transparent border-0 border-b border-neutral-700 pb-2 px-0 text-white font-mono focus:ring-0 focus:border-white text-sm">
+                </div>
+                <div>
+                    <label class="text-[10px] uppercase tracking-widest font-mono text-neutral-500 block mb-2">Gender</label>
+                    <select id="edit_patient_gender" required
+                        class="w-full bg-transparent border-0 border-b border-neutral-700 pb-2 px-0 text-white font-mono focus:ring-0 focus:border-white text-sm appearance-none">
+                        <option class="text-black" value="" disabled>Please Select</option>
+                        <option class="text-black" value="Male">Male</option>
+                        <option class="text-black" value="Female">Female</option>
+                        <option class="text-black" value="Other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row gap-2 sm:gap-4 mt-8 pt-4 border-t border-surface-border">
+                    <button type="button" onclick="deletePatient()" class="w-full sm:flex-1 py-2 border border-red-900 bg-red-900/20 text-red-500 text-xs font-bold tracking-widest uppercase hover:bg-red-900 hover:text-white transition-colors">Delete</button>
+                    <button type="button" onclick="closeEditModal()" class="w-full sm:flex-1 py-2 border border-neutral-700 text-neutral-400 text-xs font-bold tracking-widest uppercase hover:text-white hover:border-neutral-500 transition-colors">Cancel</button>
+                    <button type="submit" class="w-full sm:flex-1 py-2 bg-white text-black text-xs font-bold tracking-widest uppercase hover:bg-neutral-200 transition-colors">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- View History Modal -->
+    <div id="history-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+        <div class="bg-surface-dark border border-surface-border p-8 w-full max-w-2xl relative max-h-[80vh] flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+                <h3 class="text-lg font-light text-white">Diagnostic History</h3>
+                <button onclick="closeHistoryModal()" class="text-neutral-500 hover:text-white transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <p class="text-xs text-neutral-400 font-mono mb-4">Chronological progression records for <span id="history-patient-name" class="text-white font-bold"></span> [<span id="history-patient-id"></span>]</p>
+            
+            <div id="history-comparison-summary" class="mb-6 p-4 border border-neutral-700 bg-black text-center hidden">
+                <h2 id="history-progression-status" class="text-xl font-light text-red-500 mb-2 uppercase">Progression Detected</h2>
+                <p id="history-progression-text" class="text-xs font-mono text-white">Scan 2023 ➔ Very Mild Dementia, Scan 2025 ➔ Mild Dementia</p>
+            </div>
+            
+            <div class="overflow-y-auto flex-1 border border-surface-border p-4 bg-black/50">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr>
+                            <th class="text-[10px] text-neutral-500 pb-2">Timestamp</th>
+                            <th class="text-[10px] text-neutral-500 pb-2">Staging</th>
+                            <th class="text-[10px] text-neutral-500 pb-2">Confidence</th>
+                            <th class="text-[10px] text-neutral-500 pb-2 w-1/2">Clinical Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body">
+                        <!-- Filled by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Report Template -->
+    <div id="report-template" class="hidden bg-white text-black p-12 font-sans overflow-hidden"
+        style="width: 800px; ">
+        <div class="flex items-center justify-between mb-8 border-b-2 border-black pb-4">
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-4xl">neurology</span>
+                <h1 class="text-3xl font-bold tracking-tight">Nexus Dx.</h1>
+            </div>
+            <div class="text-right">
+                <h2 class="text-xl font-bold uppercase tracking-widest">Medical Report</h2>
+                <p id="rep-date" class="text-sm">Date: --</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-8 mb-8">
+            <div>
+                <h3
+                    class="font-bold border-b border-gray-300 pb-2 mb-4 text-xs uppercase tracking-widest text-gray-500">
+                    Patient Details</h3>
+                <p class="mb-1 text-sm"><strong class="w-24 inline-block">ID:</strong> <span id="rep-patient-id"
+                        class="font-mono">--</span></p>
+                <p class="mb-1 text-sm"><strong class="w-24 inline-block">Name:</strong> <span id="rep-patient-name"
+                        class="font-mono">--</span></p>
+                <p class="mb-1 text-sm"><strong class="w-24 inline-block">Age:</strong> <span id="rep-patient-age"
+                        class="font-mono">--</span></p>
+                <p class="mb-1 text-sm"><strong class="w-24 inline-block">Gender:</strong> <span id="rep-patient-gender"
+                        class="font-mono">--</span></p>
+            </div>
+            <div>
+                <h3
+                    class="font-bold border-b border-gray-300 pb-2 mb-4 text-xs uppercase tracking-widest text-gray-500">
+                    Analysis Results</h3>
+                <p class="mb-1 text-sm"><strong class="w-32 inline-block">Diagnosis:</strong> <span id="rep-stage"
+                        class="uppercase font-bold font-mono">--</span></p>
+                <p class="mb-1 text-sm"><strong class="w-32 inline-block">Confidence:</strong> <span id="rep-confidence"
+                        class="font-mono">--</span></p>
+            </div>
+        </div>
+
+        <div class="mb-8">
+            <h3 class="font-bold border-b border-gray-300 pb-2 mb-4 text-xs uppercase tracking-widest text-gray-500">MRI
+                Scan Analysis</h3>
+            <div class="h-[200px] w-full flex items-center justify-center border border-gray-400 overflow-hidden relative"
+                style="background-color: #050505;">
+                <svg class="absolute inset-0 w-full h-full opacity-20" xmlns="http://www.w3.org/2000/svg" width="100%"
+                    height="100%">
+                    <defs>
+                        <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#ffffff" stroke-width="1" />
+                        </pattern>
+                    </defs>
+                    <rect width="100%" height="100%" fill="url(#grid)" />
+                </svg>
+                <img id="rep-mri-image"
+                    src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                    alt="MRI Scan" class="max-h-full object-contain z-10 p-4">
+            </div>
+        </div>
+
+
+        <div class="mb-8 border border-gray-300 p-6 bg-gray-50">
+            <h3 class="font-bold border-b border-gray-300 pb-2 mb-4 text-xs uppercase tracking-widest text-gray-500">
+                Diagnostic History</h3>
+            <table class="w-full text-left text-sm border-collapse">
+                <thead>
+                    <tr class="border-b border-gray-300">
+                        <th class="py-2 text-[10px] text-gray-500 uppercase tracking-widest">Timestamp</th>
+                        <th class="py-2 text-[10px] text-gray-500 uppercase tracking-widest">Staging</th>
+                        <th class="py-2 text-[10px] text-gray-500 uppercase tracking-widest">Confidence</th>
+                        <th class="py-2 text-[10px] text-gray-500 uppercase tracking-widest">Clinical Notes</th>
+                    </tr>
+                </thead>
+                <tbody id="rep-history-body" class="text-gray-800 font-mono text-xs">
+                    <!-- History rows via JS -->
+                </tbody>
+            </table>
+        </div>
+        <div class="mb-8 border border-gray-300 p-6 bg-gray-50">
+            <h3 class="font-bold border-b border-gray-300 pb-2 mb-4 text-xs uppercase tracking-widest text-gray-500">
+                Doctor's Clinical Notes</h3>
+            <p id="rep-notes" class="whitespace-pre-wrap text-sm leading-relaxed font-mono text-gray-800">--</p>
+        </div>
+
+        <div class="mt-auto text-right border-t border-gray-300 pt-6">
+            <p class="font-bold">Evaluating Physician: Dr. Maari, MD</p>
+            <p class="text-sm text-gray-500">MBBS, MD Neurologist - Central City Hospital</p>
+            <p class="text-[10px] text-gray-400 mt-2 font-mono">GENERATED BY NEXUS DX. ENTERPRISE SYSTEM</p>
+        </div>
+    </div>
+
+    
+    <!-- Emergency Contacts FAB -->
+    <div class="fixed bottom-6 right-6 z-50 flex flex-col items-center gap-3 group">
+        <!-- Expanded Menu -->
+
+<script src="{{ url_for('static', filename='js/script.js') }}?v=100.3"></script>
+</body>
+
+</html>

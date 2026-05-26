@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Portal - Book Appointment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Space+Mono&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['Space Mono', 'monospace'] },
+                    colors: { surface: { dark: '#0a0a0a', border: '#1f1f1f' } }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-black text-neutral-300 font-sans antialiased min-h-screen flex flex-col items-center justify-center p-6 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]">
+    
+    <div class="mb-8 text-center">
+        <div class="flex items-center justify-center gap-3 mb-2">
+            <div class="h-8 w-8 bg-emerald-400 shrink-0"></div>
+            <h1 class="text-3xl font-light tracking-tight text-white uppercase">Nexus Dx.</h1>
+        </div>
+        <p class="text-xs font-mono text-neutral-500 uppercase tracking-widest">Patient Scheduling Portal</p>
+    </div>
+
+    <div class="bg-surface-dark border border-surface-border w-full max-w-2xl p-10 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-1 bg-emerald-400"></div>
+        <h2 class="text-xl font-light text-white mb-8 mb-2">Book a Neurology Consultation</h2>
+        <p class="text-xs text-neutral-500 font-mono mb-8">Schedule an appointment with Dr. Maari for Alzheimer's & Dementia evaluation.</p>
+
+        <form id="appointment-form" class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="text-[10px] uppercase tracking-widest font-mono text-neutral-500 block mb-2">Full Name *</label>
+                    <input name="patient_name" type="text" required class="w-full bg-transparent border-0 border-b border-neutral-700 pb-2 px-0 text-white font-mono focus:ring-0 focus:border-emerald-400 text-sm transition-colors">
+                </div>
+                <div>
+                    <label class="text-[10px] uppercase tracking-widest font-mono text-neutral-500 block mb-2">Age *</label>
+                    <input name="age" type="number" required min="1" max="120" class="w-full bg-transparent border-0 border-b border-neutral-700 pb-2 px-0 text-white font-mono focus:ring-0 focus:border-emerald-400 text-sm transition-colors">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="text-[10px] uppercase tracking-widest font-mono text-neutral-500 block mb-2">Email Address *</label>
+                    <input name="email" type="email" required class="w-full bg-transparent border-0 border-b border-neutral-700 pb-2 px-0 text-white font-mono focus:ring-0 focus:border-emerald-400 text-sm transition-colors">
+                </div>
+                <div>
+                    <label class="text-[10px] uppercase tracking-widest font-mono text-neutral-500 block mb-2">Phone Number *</label>
+                    <input name="phone" type="tel" required class="w-full bg-transparent border-0 border-b border-neutral-700 pb-2 px-0 text-white font-mono focus:ring-0 focus:border-emerald-400 text-sm transition-colors">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="text-[10px] uppercase tracking-widest font-mono text-neutral-500 block mb-2">Preferred Date *</label>
+                    <input name="date" type="date" required class="w-full bg-transparent border-0 border-b border-neutral-700 pb-2 px-0 text-white font-mono focus:ring-0 focus:border-emerald-400 text-sm transition-colors [color-scheme:dark]">
+                </div>
+                <div>
+                    <label class="text-[10px] uppercase tracking-widest font-mono text-neutral-500 block mb-2">Preferred Time *</label>
+                    <select name="time" required class="w-full bg-transparent border-0 border-b border-neutral-700 pb-2 px-0 text-white font-mono focus:ring-0 focus:border-emerald-400 text-sm appearance-none transition-colors">
+                        <option class="text-black" value="" disabled selected>Select a timeblock</option>
+                        <option class="text-black" value="09:00 AM">09:00 AM - 10:00 AM</option>
+                        <option class="text-black" value="10:30 AM">10:30 AM - 11:30 AM</option>
+                        <option class="text-black" value="01:00 PM">01:00 PM - 02:00 PM</option>
+                        <option class="text-black" value="03:00 PM">03:00 PM - 04:00 PM</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label class="text-[10px] uppercase tracking-widest font-mono text-neutral-500 block mb-2">Symptoms / Reason for Visit</label>
+                <textarea name="reason" rows="3" class="w-full bg-transparent border-0 border-b border-neutral-700 pb-2 px-0 text-white font-mono focus:ring-0 focus:border-emerald-400 text-sm transition-colors resize-none placeholder-neutral-700" placeholder="e.g. Memory loss, mild confusion..."></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-4 mt-4 bg-white text-black font-bold uppercase tracking-widest text-xs hover:bg-emerald-400 transition-colors">
+                Confirm Appointment Request
+            </button>
+        </form>
+
+        <!-- Success overlay -->
+        <div id="success-overlay" class="absolute inset-0 bg-black/95 z-20 hidden flex-col items-center justify-center p-8 text-center border-t border-emerald-400">
+            <h2 class="text-3xl font-light text-emerald-400 mb-2 uppercase">Request Sent</h2>
+            <p class="text-xs text-neutral-400 font-mono mb-8 max-w-sm">Your appointment request has been securely transmitted to Dr. Maari's clinic. We will contact you shortly to confirm the schedule.</p>
+            <button onclick="window.location.reload()" class="px-6 py-3 border border-neutral-600 text-white text-xs font-mono uppercase hover:border-white transition-colors">Book Another</button>
+        </div>
+    </div>
+
+    <p class="mt-8 text-[10px] text-neutral-600 font-mono tracking-widest uppercase">Secured via AES-256 Encryption • HIPAA Compliant</p>
+
+    <script>
+        document.getElementById('appointment-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const rawData = Object.fromEntries(formData.entries());
+            
+            // Format phone or basic data validation if needed
+            
+            try {
+                const response = await fetch('/api/appointments', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(rawData)
+                });
+                
+                const data = await response.json();
+                if (data.status === 'success') {
+                    document.getElementById('success-overlay').classList.remove('hidden');
+                    document.getElementById('success-overlay').classList.add('flex');
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (err) {
+                alert('Connection error. Please try again.');
+            }
+        });
+    </script>
+
+</body>
+</html>
