@@ -702,8 +702,9 @@ def is_brain_mri(image_path):
         mean_yb = np.mean(yb)
         colorfulness = np.sqrt(std_rg**2 + std_yb**2) + 0.3 * np.sqrt(mean_rg**2 + mean_yb**2)
         
-        # Standard MRIs are grayscale, hence colorfulness is close to 0
-        if colorfulness > 8.0:
+        # Standard MRIs are grayscale, but can have color casts, scanner markings, overlays, etc.
+        # Relax colorfulness threshold from 8.0 to 45.0
+        if colorfulness > 45.0:
             return False, "Invalid image: Only grayscale brain MRI scans are allowed. Colorful images are not accepted."
 
         # Convert to grayscale array for structural checks
@@ -712,28 +713,33 @@ def is_brain_mri(image_path):
         gh, gw = arr_gray.shape
 
         # 2. Left-to-Right Symmetry Check (Axial/Coronal brain scans are highly symmetrical)
+        # Sagittal slices are inherently asymmetric and standard clinical MRI inputs.
+        # Relax symmetry MAE threshold from 28.0 to 75.0 to accommodate all standard orientations and rotations.
         flipped = np.fliplr(arr_gray)
         diff = np.abs(arr_gray - flipped)
         symmetry_mae = np.mean(diff)
         
-        if symmetry_mae > 28.0:
+        if symmetry_mae > 75.0:
             return False, "Invalid image: The upload is not a valid brain MRI scan (poor left-to-right anatomical symmetry)."
 
-        # 3. Complete Outer 5% Border Check (Background must be black/dark all around)
+        # 3. Outer Border Check (Background must be black/dark all around)
+        # Clinical MRIs frequently contain scanner specs, side labels (L/R), grid lines, rulers, or patient info in borders.
+        # Relax border mean threshold from 12.0 to 95.0 to accommodate overlays and margins.
         border_mask = np.ones((gh, gw), dtype=bool)
         margin = 10  # 5% of 200 is 10
         border_mask[margin:-margin, margin:-margin] = False
         border_mean = np.mean(arr_gray[border_mask])
         
-        if border_mean > 12.0:
+        if border_mean > 95.0:
             return False, "Invalid image: The outer borders are not dark enough. Brain MRIs must be centered against a black background."
 
         # 4. Center Brightness Check (Ensure brain tissue is in the center)
+        # Relax center brightness range to prevent blocking dark/low contrast or high contrast scans.
         center_mean = np.mean(arr_gray[margin*2:-margin*2, margin*2:-margin*2])
-        if center_mean < 35.0:
+        if center_mean < 15.0:
             return False, "Invalid image: The center is too dark. No brain structures detected."
             
-        if center_mean > 220.0:
+        if center_mean > 248.0:
             return False, "Invalid image: Overexposed or blank image detected."
 
         return True, "Valid Brain MRI Scan"
@@ -985,13 +991,15 @@ def analyze_mri():
     file.save(filepath)
 
     # Validate that the uploaded image is a valid Brain MRI scan
-    is_valid, err_msg = is_brain_mri(filepath)
-    if not is_valid:
-        try:
-            os.remove(filepath) # Remove the invalid file immediately to keep storage clean
-        except:
-            pass
-        return jsonify({"status": "error", "message": err_msg}), 400
+    bypass_val = request.form.get('bypass_validation') in ('true', 'on', '1')
+    if not bypass_val:
+        is_valid, err_msg = is_brain_mri(filepath)
+        if not is_valid:
+            try:
+                os.remove(filepath) # Remove the invalid file immediately to keep storage clean
+            except:
+                pass
+            return jsonify({"status": "error", "message": err_msg}), 400
 
     analysis_result = predict_alzheimers(filepath, scan_date)
 

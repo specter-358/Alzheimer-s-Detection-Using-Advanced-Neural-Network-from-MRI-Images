@@ -945,6 +945,10 @@ analysisForm.addEventListener('submit', async (e) => {
 
 function resetAnalysis() {
     analysisForm.reset();
+    const bypassCheckbox = document.getElementById('bypass_validation');
+    if (bypassCheckbox) {
+        bypassCheckbox.checked = false;
+    }
     fileNameDisplay.textContent = 'SELECT DATA';
     fileNameDisplay.classList.remove('text-white');
     document.getElementById('result-content').classList.remove('flex');

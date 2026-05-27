@@ -324,8 +324,17 @@
                             </div>
                         </div>
 
+                        <!-- Validation Override Toggle -->
+                        <div class="flex items-center gap-3 select-none">
+                            <input type="checkbox" id="bypass_validation" name="bypass_validation" value="true"
+                                class="rounded bg-neutral-900 border-neutral-700 text-white focus:ring-0 focus:ring-offset-0 cursor-pointer">
+                            <label for="bypass_validation" class="text-[10px] uppercase tracking-widest font-mono text-neutral-400 hover:text-white transition-colors cursor-pointer">
+                                Bypass Anatomical Validation (Force Scan)
+                            </label>
+                        </div>
+
                         <button type="submit"
-                            class="w-full py-4 bg-white text-black text-xs font-bold tracking-widest uppercase hover:bg-neutral-200 transition-colors">
+                             class="w-full py-4 bg-white text-black text-xs font-bold tracking-widest uppercase hover:bg-neutral-200 transition-colors">
                             Execute Scan
                         </button>
 
@@ -680,7 +689,7 @@
     <div class="fixed bottom-6 right-6 z-50 flex flex-col items-center gap-3 group">
         <!-- Expanded Menu -->
 
-<script src="{{ url_for('static', filename='js/script.js') }}?v=100.3"></script>
+<script src="{{ url_for('static', filename='js/script.js') }}?v=100.4"></script>
 </body>
 
 </html>
