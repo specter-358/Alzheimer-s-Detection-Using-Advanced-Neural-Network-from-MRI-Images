@@ -1,0 +1,41 @@
+# Render Blueprint Specification (render.yaml)
+# Use this file to deploy the application to Render with a single click.
+# Reference: https://render.com/docs/blueprints
+
+services:
+  - type: web
+    name: alzheimer-detection-service
+    env: python
+    plan: free # Deploys on Render's Free tier by default
+    buildCommand: pip install -r requirements-render.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: PORT
+        value: 10000
+      
+      # Automatically generates a secure 32-byte Fernet key on the first deploy
+      - key: SECRET_KEY
+        generateValue: true
+      
+      # Optional: Provide your MongoDB Atlas Connection URI for full cloud persistence
+      - key: MONGO_URI
+        sync: false
+
+# -------------------------------------------------------------
+# ALTERNATIVE: PAID TIER WITH DEEP LEARNING MODEL (TENSORFLOW)
+# If you upgrade to a paid Render tier (Starter/Individual with >= 2GB RAM), 
+# you can use the Dockerfile to load the real .h5 neural network model:
+#
+# services:
+#   - type: web
+#     name: alzheimer-detection-full
+#     env: docker
+#     plan: starter # Starter plan has 2GB RAM (minimum required for TensorFlow)
+#     envVars:
+#       - key: PORT
+#         value: 7860
+#       - key: SECRET_KEY
+#         generateValue: true
+#       - key: MONGO_URI
+#         sync: false
+# -------------------------------------------------------------

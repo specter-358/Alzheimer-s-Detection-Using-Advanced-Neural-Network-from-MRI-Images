@@ -25,13 +25,25 @@ DOCTOR_CREDENTIALS = {
     "password_hash": generate_password_hash("password123")
 }
 
-KEY_FILE = os.path.join(BASE_DIR, 'secret.key')
-if not os.path.exists(KEY_FILE):
-    with open(KEY_FILE, 'wb') as f:
-        f.write(Fernet.generate_key())
-with open(KEY_FILE, 'rb') as f:
-    FERNET_KEY = f.read()
-cipher_suite = Fernet(FERNET_KEY)
+FERNET_KEY = os.environ.get("SECRET_KEY")
+if FERNET_KEY:
+    try:
+        # Standard Fernet keys must be 32 url-safe base64-encoded bytes.
+        # We ensure it's encoded to bytes.
+        cipher_suite = Fernet(FERNET_KEY.encode('utf-8'))
+        print("SUCCESS: Loaded encryption key from SECRET_KEY environment variable.")
+    except Exception as e:
+        print(f"WARNING: Invalid SECRET_KEY environment variable ({e}). Reverting to secret.key file.")
+        FERNET_KEY = None
+
+if not FERNET_KEY:
+    KEY_FILE = os.path.join(BASE_DIR, 'secret.key')
+    if not os.path.exists(KEY_FILE):
+        with open(KEY_FILE, 'wb') as f:
+            f.write(Fernet.generate_key())
+    with open(KEY_FILE, 'rb') as f:
+        FERNET_KEY = f.read()
+    cipher_suite = Fernet(FERNET_KEY)
 
 DB_FILE = os.path.join(BASE_DIR, 'db.enc') # Fully Encrypted Store
 MIGRATION_DB_FILE = os.path.join(BASE_DIR, 'db.json')
