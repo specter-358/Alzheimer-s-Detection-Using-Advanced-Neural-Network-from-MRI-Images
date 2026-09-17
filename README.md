@@ -2,5 +2,4 @@
 
 **Project**: Alzheimer’s Detection Using Deep Learning  
 **Developed by**: Yash Bawaskar  
-**Under the Guidance of**: Dr. Aswathy M A  
 *This project is for viewing purposes only. Unauthorized copying, modification, or distribution is strictly prohibited.*
